@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amar Sylhet – আমার সিলেট</title>
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#14302a;--mute:#4f6b63;--tea:#0f6b4f;--on:#fff;--sos:#b3261e;--line:#cfdfd6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a17;--card:#152723;--ink:#e6f2ec;--mute:#a3beb4;--tea:#5ccaa0;--on:#08211a;--sos:#c9372c;--line:#29433b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali",sans-serif;line-height:1.6}
+header,main{max-width:640px;margin:auto;padding:16px}
+h1{margin:0;font-size:2rem;color:var(--tea)}
+.sos{display:block;background:var(--sos);color:#fff;text-align:center;padding:14px;border-radius:12px;font-size:1.25rem;font-weight:700;text-decoration:none;margin-top:12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,input{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 14px}
+button[aria-pressed=true]{background:var(--tea);color:var(--on);border-color:var(--tea)}
+input{width:100%;margin-bottom:12px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+li small{display:block;color:var(--mute)}
+li a{color:var(--tea);font-weight:700;white-space:nowrap}
+h2{font-size:1.2rem;margin:28px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>আমার সিলেট</h1>
+<div>সিলেট বিভাগের পর্যটন ও জরুরি সেবা</div>
+<a class="sos" href="tel:999">জরুরি কল ৯৯৯</a>
+</header>
+<main>
+<h2>দর্শনীয় স্থান</h2>
+<input id="q" type="search" placeholder="স্থানের নাম লিখে খুঁজুন" aria-label="স্থান খুঁজুন">
+<nav id="tabs"></nav>
+<ul id="places"></ul>
+<h2>জরুরি ও সরকারি হেল্পলাইন</h2>
+<ul id="help"></ul>
+</main>
+<script>
+const places={
+"সিলেট":["রাতারগুল জলাবন","জাফলং","বিছনাকান্দি","ভোলাগঞ্জ সাদা পাথর","লালাখাল","হযরত শাহজালাল (রহ.) মাজার"],
+"মৌলভীবাজার":["লাউয়াছড়া জাতীয় উদ্যান","মাধবকুণ্ড জলপ্রপাত","হামহাম জলপ্রপাত","শ্রীমঙ্গল চা বাগান","বাইক্কা বিল"],
+"সুনামগঞ্জ":["টাঙ্গুয়ার হাওর","শিমুল বাগান","নীলাদ্রি লেক","হাসন রাজা জাদুঘর"],
+"হবিগঞ্জ":["সাতছড়ি জাতীয় উদ্যান","রেমা-কালেঙ্গা বন্যপ্রাণী অভয়ারণ্য","বানিয়াচং গ্রাম"]};
+const help=[["999","পুলিশ, ফায়ার সার্ভিস, অ্যাম্বুলেন্স"],["16263","স্বাস্থ্য বাতায়ন"],["109","নারী ও শিশু নির্যাতন প্রতিরোধ"],["1098","শিশু সহায়তা"],["333","সরকারি তথ্য ও সেবা"]];
+let district="সব";
+const $=id=>document.getElementById(id);
+function show(){
+  const q=$("q").value.trim().normalize();
+  const rows=Object.entries(places).flatMap(([d,l])=>l.map(n=>[n,d]))
+    .filter(([n,d])=>(district==="সব"||d===district)&&n.normalize().includes(q));
+  $("places").innerHTML=rows.map(([n,d])=>`<li><div>${n}<small>${d}</small></div><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n+" "+d)}">ম্যাপ</a></li>`).join("")||"<li>কোনো স্থান পাওয়া যায়নি। অন্য নাম লিখে দেখুন।</li>";
+}
+["সব",...Object.keys(places)].forEach(d=>{
+  const b=document.createElement("button");
+  b.textContent=d;b.setAttribute("aria-pressed",d===district);
+  b.onclick=()=>{district=d;[...$("tabs").children].forEach(x=>x.setAttribute("aria-pressed",x===b));show()};
+  $("tabs").append(b);
+});
+$("help").innerHTML=help.map(([n,t])=>`<li><div>${t}</div><a href="tel:${n}">${n}</a></li>`).join("");
+$("q").oninput=show;
+show();
+</script>
+</body>
+</html>
